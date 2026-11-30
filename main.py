@@ -125,7 +125,7 @@ async def process_page_task(i:int, page_amount:int, context, output_dir, label_D
         single_task  = await get_task(label_Data,user_id,info)
     except ValueError as e:
         print(f"Duplicate image found: {e}")
-        return await process_page_task(i, page_amount, context, output_dir, label_Data,max_tries)
+        return await process_page_task(i, page_amount, context, output_dir, label_Data,max_tries, id)
 
     except RecursionError as e:
         print(f"RecursionError:{e}")
@@ -135,7 +135,7 @@ async def process_page_task(i:int, page_amount:int, context, output_dir, label_D
 
         page = Session.page
         await reset_starting_page(page)
-        return await process_page_task(i, page_amount, context, output_dir, label_Data,max_tries-1)
+        return await process_page_task(i, page_amount, context, output_dir, label_Data,max_tries-1,id)
     task.append(single_task)
 
     return task
