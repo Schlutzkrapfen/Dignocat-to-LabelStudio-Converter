@@ -341,6 +341,8 @@ async def go_to_patient(
                 raise ValueError("new_page is none")
             # ---------- upload mode ----------
             if mode == "upload":
+                await new_page.goto(patient_url, wait_until="commit", timeout=60000)
+
                 await new_page.wait_for_timeout(1500)
 
                 if await check_preview_image(new_page):
@@ -348,7 +350,6 @@ async def go_to_patient(
                     user_id += 1
                     continue
                 info = await get_patient_information()
-                await open_tooth_page(new_page)  # Raises ValueError if no report card
 
                 return PatientResult(user_id, new_page,info)
             if mode == "test":
