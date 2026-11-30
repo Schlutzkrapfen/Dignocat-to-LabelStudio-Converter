@@ -32,7 +32,7 @@ refrence_image_path = Path("")
 
 
 
-def parse_id_range(total: int) ->list[Path]  | list[int]:
+def parse_id_range(total: int) ->tuple[str, list[Path]  | list[int]]:
     """Parse "ids" CLI args into a flipped list of indices.
 
         Accepts: no args (all indices), "N+" (N..end), "N-" (0..N),
@@ -49,11 +49,18 @@ def parse_id_range(total: int) ->list[Path]  | list[int]:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("ids", nargs="*", default=[])
     group.add_argument("--u", metavar="PATH", help="upload files from PATH")
+    group.add_argument("--id", nargs="*" , help="Serach for the picture with this Id")
     args = parser.parse_args()
 
     if args.u:
         print(f"upload files from {args.u}")
-        return list(Path(args.u).iterdir())
+
+        return ("u", list(Path(args.u).iterdir()))
+
+    if args.id:
+        print("searching Id")
+        return ("id", args.id)
+
 
     raw_ids = cast(list[str], args.ids)
     raw_indices: list[int] = []
@@ -84,9 +91,9 @@ def parse_id_range(total: int) ->list[Path]  | list[int]:
     except ValueError:
         logger.error("Invalid number in arguments")
 
-    return [total - i - 1 for i in raw_indices]
+    return  ("n",[total - i - 1 for i in raw_indices])
 
-async def process_page_task(i:int, page_amount:int, context, output_dir, label_Data,max_tries=10):
+async def process_page_task(i:int, page_amount:int, context, output_dir, label_Data,max_tries=10, id: int|None = None):
     """Processes a single page's task and saves the result as JSON.
 
         Locates the page at index `i`, retrieves its associated task using
@@ -111,14 +118,14 @@ async def process_page_task(i:int, page_amount:int, context, output_dir, label_D
         """
     try:
         print(f"processing {i},page_amount={page_amount}")
-        user_id,info = await find_page(context,i,page_amount,output_dir)
+        user_id,info = await find_page(context,i,page_amount,output_dir,id)
         task:list[TaskItem] = []
         refrence_image_path = Path()
         print(refrence_image_path)
         single_task  = await get_task(label_Data,user_id,info)
     except ValueError as e:
         print(f"Duplicate image found: {e}")
-        return await process_page_task(i, page_amount, context, output_dir, label_Data,max_tries)
+        return await process_page_task(i, page_amount, context, output_dir, label_Data,max_tries, id)
 
     except RecursionError as e:
         print(f"RecursionError:{e}")
@@ -128,7 +135,7 @@ async def process_page_task(i:int, page_amount:int, context, output_dir, label_D
 
         page = Session.page
         await reset_starting_page(page)
-        return await process_page_task(i, page_amount, context, output_dir, label_Data,max_tries-1)
+        return await process_page_task(i, page_amount, context, output_dir, label_Data,max_tries-1,id)
     task.append(single_task)
 
     return task
@@ -161,18 +168,21 @@ async def main():
         page: Page = await context.new_page()
         task:list[TaskItem] = []
 
-
         try:
             await login(page)
             page_amount = await get_patient_amount()
             print(f"You have {page_amount} patience")
-            input =parse_id_range(page_amount)
+            key, input =parse_id_range(page_amount)
 
-            try:
+            if key  == "n":
                 for i in input:
                     i = int(i)# type: ignore
                     task.extend(await process_page_task(i, page_amount, context, output_dir, label_Data))
-            except TypeError:
+            elif key == "id":
+                for i in input:
+                    i = int(i)# type: ignore
+                    task.extend(await process_page_task(0, page_amount, context, output_dir, label_Data,id=i))
+            else:
                 print(input)
                 task.extend(await upload_pitcutres(input,page_amount,label_Data,context))
         finally:

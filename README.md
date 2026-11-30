@@ -130,21 +130,16 @@ You can optionally pass **ID arguments** to control which items are processed:
 | `N` | Process a single item by index | `python main.py 3` |
 | `N+` | Process from index N to the end | `python main.py 5+` |
 | `A B` | Process a range from index A to B (inclusive) | `python main.py 2 7` |
-| `--u <input_path>` | Upload the given folder to Diagnocat, then process the uploaded items| `python main --u input  ` |
+| `--u <input_path>` | Upload the given folder to Diagnocat, then process the uploaded items| `python main.py --u input  ` |
+| `--id <id_number>` | Process the single item with this Diagnocat ID (not the list index)| `python main.py --id 23` |
 
 
-A browser window will pop up asking you to Sign In to DiagnoCat.
-
-<img width="2109" height="1371" alt="image" src="https://github.com/user-attachments/assets/1b043b62-92eb-426d-b9d1-38dcbe2560c9" />
-
+The script often runs into errors during processing and falls back to the sign-in step. Without saved credentials, you'd have to enter them again each time. To avoid this, copy env.example to .env and fill in your DiagnoCat username and password. The script will then sign in automatically, including after any fallback, and you won't need to do anything manually.
 
 After signing in, the script will automatically process the images.
-
 ### ⚠️ Important Warnings
 
  -   Do not move your mouse: The web crawler takes screenshots and uses hover effects to extract data. Having your mouse over the window may interfere with the data collection.
-
- -   Keep Focus: For best results, keep the automated browser window focused (on top) while it runs.
 
  -    Keep Zoom at 100%: The program does not check the browser's zoom level. If it's not at 100%, screenshots will be incorrect.
 ## Output

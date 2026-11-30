@@ -14,7 +14,7 @@ import statistics
 
 
 
-def split_labels(task: TaskItem , image:Image.Image,new_width:float = 1) -> TaskItem:
+def split_labels(task: TaskItem , image:Image.Image,new_width:float = 1, remove_height:float= 0.2) -> TaskItem:
     """
         Splits each "splittable" annotation (test_if_split) into two deep-copied
         annotations of width new_width, positioned at the left and right edges
@@ -23,6 +23,7 @@ def split_labels(task: TaskItem , image:Image.Image,new_width:float = 1) -> Task
         Args:
             task: TaskItem with task["predictions"][0]["result"].
             new_width: width to assign to each split annotation.
+            remove_height: removes a fixed amount of height at the top an botten because of erros
 
         Returns:
             task with updated result (mutated in-place).
@@ -30,6 +31,7 @@ def split_labels(task: TaskItem , image:Image.Image,new_width:float = 1) -> Task
     result = task["predictions"][0]["result"]
     cur_annotations: list[InnerAnnotation] = []
     half_width = new_width / 2
+    half_height_remove = remove_height/2
     teeth_ids:list[str] =[]
 
     for annotation in result:
@@ -53,7 +55,7 @@ def split_labels(task: TaskItem , image:Image.Image,new_width:float = 1) -> Task
             left["value"]["width"] = new_width
             left["value"]["x"] = original_x - half_width
             left["id"] = f"{annotation['id']}_left"
-            cur_image = crop_with_padding(image,left["value"]["x"], left["value"]["y"], new_width, left["value"]["height"])
+            cur_image = crop_with_padding(image,left["value"]["x"], left["value"]["y"] +half_height_remove, new_width, left["value"]["height"]-remove_height)
             is_connected, reason = check_if_connected(cur_image)
             if  is_connected:
                 cur_annotations.append(left)
@@ -67,7 +69,7 @@ def split_labels(task: TaskItem , image:Image.Image,new_width:float = 1) -> Task
             right["value"]["width"] = new_width
             right["value"]["x"] = original_x - half_width + original_width
             right["id"] = f"{annotation['id']}_right"
-            cur_image = crop_with_padding(image, right["value"]["x"], right["value"]["y"], new_width, right["value"]["height"])
+            cur_image = crop_with_padding(image, right["value"]["x"], right["value"]["y"]+half_height_remove, new_width, right["value"]["height"]-remove_height)
             is_connected, reason = check_if_connected(cur_image)
             if  is_connected:
                 cur_annotations.append(right)
@@ -120,8 +122,11 @@ def check_if_connected(img: Image.Image) -> tuple[bool, str]:
                 - message (str): Description of the result, including the row
                   index if connected.
         """
+    img.save("HELLO_WHATAREYOU.png")
     width, height = img.size
     img = enhance_contrast(img)
+    img.save("test.png")
+
     pixels = img.load()
     if not pixels:
             return False, "no white pixels found"

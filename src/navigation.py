@@ -15,7 +15,7 @@ from session import Session, ensure_page, remove_overlay
 from playwright.async_api import  Error as PlaywrightError, TimeoutError as PlaywrightTimeoutError,BrowserContext, Page
 
 
-async def find_page(context: BrowserContext, i:int, page_amount:int, output_dir:Path)->tuple[int, dict]:
+async def find_page(context: BrowserContext, i:int, page_amount:int, output_dir:Path, find_spezific_id: int|None = None)->tuple[int, dict]:
     """Finds a page/user whose reference image has no duplicates left.
 
         Starting from index `i`, checks successive users by generating a
@@ -71,7 +71,11 @@ async def find_page(context: BrowserContext, i:int, page_amount:int, output_dir:
         except OSError as e:
             print(e)
             raise OSError(e)
-        if find_duplaceted_info(info):
+
+        if find_spezific_id != None and find_spezific_id !=int(info["id"]):
+            continue
+
+        elif find_duplaceted_info(info) and find_spezific_id == None :
             print(f"found duplicates: {info}")
             continue
 
@@ -91,6 +95,8 @@ async def find_page(context: BrowserContext, i:int, page_amount:int, output_dir:
         if refrence_image_path is None:
 
             raise ValueError("There is no Refrance Image")
+        if find_spezific_id != None:
+            return user_id, info
         duplictas = find_duplicates_of(refrence_image_path, output_dir)
         print(f"Duplicated ID: {i} with {duplictas}")
         if len(duplictas) > 0:
@@ -363,7 +369,7 @@ async def go_to_patient(
             await new_page.goto(patient_url, wait_until="domcontentloaded", timeout=10000)
 
             info = await get_patient_information()
-            await open_tooth_page(new_page)  # Raises ValueError if no report card
+            await open_tooth_page(new_page,retries=2)  # Raises ValueError if no report card
             await remove_overlay(new_page)
             print(f"Now on: {new_page.url}")
             return PatientResult(user_id, new_page, info)
