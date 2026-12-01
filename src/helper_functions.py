@@ -173,6 +173,24 @@ def strip_keys(obj, keys_to_remove: set[str]):
         return obj
 
 def make_path(user_id: int, info: dict[str, str]) -> Path:
+    """Build the output PNG path for a user from their info.
+
+        The filename is the parts joined by ``_`` in this order:
+        ``user_id``, ``name``, ``sex``, then ``age`` and ``id`` if present.
+
+        Args:
+            user_id: Numeric user ID, used as the first part of the filename.
+            info: Patient info. Required keys: ``"name"``, ``"sex"``.
+                Optional keys:
+
+                - ``"age"``: String like ``"12 Jahre"``. Only the number is
+                  used; if the unit is ``"Monate"``, the age becomes ``"0"``.
+                - ``"id"``: Extra ID appended to the filename.
+
+        Returns:
+            Path of the form ``output/<user_id>_<name>_<sex>[_<age>][_<id>].png``.
+
+        """
     parts = [str(user_id), info["name"], info["sex"]]
 
     if "age" in info:

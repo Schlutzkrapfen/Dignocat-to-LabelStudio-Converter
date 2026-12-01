@@ -70,23 +70,23 @@ async def click_new_patient_button():
 def refine_info(picture_path: Path)-> tuple[str,str|None,str,str]:
     """Extract patient details from a picture filename.
 
-        The stem is split by ``-``; if that yields only one or two parts, it is
-        split by ``_`` instead. Supported layouts:
+    The stem is split by ``-``; if that yields only one or two parts, it is
+    split by ``_`` instead. Supported layouts:
 
-        - ``first-sex-age`` (3 parts, no last name)
-        - ``first-last-sex-age`` (4 parts)
-        - ``first-last-<ignored>-sex-age`` (5 parts)
+    - ``first-sex-age`` (3 parts, no last name)
+    - ``first-last-sex-age`` (4 parts)
+    - ``first-last-<ignored>-sex-age`` (5 parts)
 
-        Args:
-            picture_path: Path to the picture; only the stem is used.
+    Args:
+        picture_path: Path to the picture; only the stem is used.
 
-        Returns:
-            Tuple of ``(first_name, last_name, age, sex)``. ``last_name`` is
-            None for the 3-part layout. Note that age comes before sex.
+    Returns:
+        Tuple of ``(first_name, last_name, age, sex)``. Note that age comes
+        before sex. ``last_name`` is None for the 3-part layout.
 
-        Raises:
-            ValueError: If the stem does not split into 3, 4 or 5 parts.
-        """
+        If the stem does not match any supported layout, falls back to
+        ``(parts[0], None, "0", "M")`` instead of raising an error.
+    """
     parts = picture_path.stem.split("-")
     if len(parts) == 1 or len(parts) == 2:
         parts = picture_path.stem.split("_")
