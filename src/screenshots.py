@@ -23,7 +23,7 @@ async def get_anatomie(user_id: int) -> list[Path]:
                 filename.
 
         Returns:
-            list[Path]: Paths of the saved screenshots, one per processed button.
+            list[Path]: Paths of the saved screenshoots, one per processed button.
                 Filenames follow the pattern
                 `output/{user_id}_{110000 + index}_{button_text}_100%_0000.png`.
 
@@ -59,7 +59,7 @@ async def get_anatomie(user_id: int) -> list[Path]:
         #TODO: MAKE BETTER FIX
         input  = i+  110000
 
-        path :Path = Path(f"output/teeth-screenshots/{user_id}_{input}_{text}_100%_0000.png")
+        path :Path = Path(f"output/teeth-screenshoots/{user_id}_{input}_{text}_100%_0000.png")
         await take_screenshot(canvas=canvas, path=path)
         paths.append(path)
         try:
@@ -112,7 +112,7 @@ async def get_user_screenshoots( user_id: int) -> list[Path]:
             print("No name or percentage found, lets try again.")
             return await get_user_screenshoots(user_id)
 
-        picture_path =Path(f"output/screenshots/{user_id}_{i}_{await name.inner_text()}_{await percentage.inner_text()}_{last_4}.png")
+        picture_path =Path(f"output/screenshoots/{user_id}_{i}_{await name.inner_text()}_{await percentage.inner_text()}_{last_4}.png")
 
         if await asyncio.to_thread(os.path.exists, picture_path):
             print(f"Skipping {picture_path}, already exists")

@@ -122,10 +122,8 @@ def check_if_connected(img: Image.Image) -> tuple[bool, str]:
                 - message (str): Description of the result, including the row
                   index if connected.
         """
-    img.save("HELLO_WHATAREYOU.png")
     width, height = img.size
     img = enhance_contrast(img)
-    img.save("test.png")
 
     pixels = img.load()
     if not pixels:

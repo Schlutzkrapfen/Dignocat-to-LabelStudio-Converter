@@ -328,7 +328,7 @@ async def get_task(label_Data:dict[str, list[dict[str, str]]],user_id:int,info:d
             tries_until_new_refrence_picture -= 1
             if tries_until_new_refrence_picture == 0:
                 print("Refrence Image is wrong let's try again")
-                delete_screenshot_folders()
+                print(f"deleted {delete_screenshots_with_id(str(user_id))} old imaged")
                 return await get_task(label_Data, user_id,info,delete_refrence_image=True)
             print(f"Something went wrong with label {non_conv_label}: {e}")
             continue
@@ -444,7 +444,27 @@ async def make_json(images_paths:list[Path], label_Data: dict[str, list[dict[str
                 id +=1
         return outer_json(user_id, refrence_image_path,str(id), task)
 
-def delete_screenshot_folders(teeth_folder:Path =Path("output/teeth-screenshoots"),screenshot_folder:Path=Path("output/screenshots") ):
+def delete_screenshots_with_id(id:str,teeth_folder:Path =Path("output/teeth-screenshoots"),screenshot_folder:Path=Path("output/screenshoots"))->int:
+    """Delete files whose names start with ``id`` in both screenshot folders.
+
+        Args:
+            id: Filename prefix to match (prefix match; empty string matches all).
+            teeth_folder: Folder of teeth screenshots.
+            screenshot_folder: Folder of general screenshots.
+
+        Returns:
+            Number of files deleted.
+        """
+    deleted = 0
+    for folder in (teeth_folder, screenshot_folder):
+        for file in folder.glob(f"{id}*"):
+            if file.is_file():
+                file.unlink()
+                deleted += 1
+    return deleted
+
+
+def delete_screenshot_folders(teeth_folder:Path =Path("output/teeth-screenshoots"),screenshot_folder:Path=Path("output/screenshoots") ):
     """Deletes the folders containing previously generated screenshots.
 
         Removes the teeth-screenshot folder and the general screenshot
