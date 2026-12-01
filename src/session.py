@@ -40,14 +40,24 @@ async def login(page: Page):
     await page.goto(Url.SIGN_IN, wait_until="domcontentloaded", timeout=60000)
 
     # If we are redirected away from sign-in, the session is still valid
-    if "sign-in" not in page.url:
+    try:
+        await page.wait_for_url(lambda url: "sign-in" not in url, timeout=500)
         print("Already logged in.")
         return
+    except PlaywrightTimeoutError:
+        pass
 
     print("Logging in automatically...")
-    await page.fill('input[type="email"]', EMAIL)
-    await page.fill('input[type="password"]', PASSWORD)
-    await page.click('button[type="submit"]')
+    try:
+        await page.fill('input[type="email"]', EMAIL)
+        await page.fill('input[type="password"]', PASSWORD)
+        await page.click('button[type="submit"]')
+    except PlaywrightTimeoutError :
+        if "sign-in" not in page.url:
+            print("Already logged in.")
+            return
+
+
 
     try:
         await page.wait_for_url("**/patients**", timeout=60000)

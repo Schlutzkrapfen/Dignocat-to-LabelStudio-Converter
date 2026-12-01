@@ -81,7 +81,7 @@ def test_if_height(options:str):
     parts = options.split(",")
     return any(part == "height" for part in parts)
 
-def test_if_no_overlapp(options:str):
+def test_if_neighbors_connect(options:str):
     """Checks whether an annotation has the option neighbors_connect
 
         Args:

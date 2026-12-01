@@ -2,7 +2,6 @@ import hashlib
 from pathlib import Path
 import os
 
-from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
 
 def get_all_ids() -> list[str]:
@@ -49,10 +48,7 @@ async def check_preview_image(page, expected_alt: str = "Pano AI")-> bool:
             True if at least one matching image, loading or preview is found, False otherwise.
         """
     loading = page.locator('.ReportGenerationStatus-module_container_6AYLt')
-    try:
-        await loading.wait_for(state="detached", timeout=20000)
-    except PlaywrightTimeoutError:
-        print("Loading indicator not detached within 20 seconds")
+    await loading.wait_for(state="detached", timeout=20000)
     loading = page.locator('.ReportGenerationStatus-module_container_6AYLt')
     preview = page.locator('[data-testid^="preview-report-Pano-"]')
     locator = page.locator(f'img[alt="{expected_alt}"]')

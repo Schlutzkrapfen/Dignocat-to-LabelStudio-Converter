@@ -211,6 +211,8 @@ async def open_tooth_page(new_page: Page | None = None, retries: int = 5):
     for attempt in range(1, retries + 1):
         try:
             button = await new_page.wait_for_selector(Sel.IMAGE_BUTTON, timeout=10_000)
+            if button is None:
+                raise ValueError("No button found")
             await button.click()
             # Postcondition: we landed on the pano report page
             await new_page.wait_for_url(Url.PANO_URL, timeout=15_000)
