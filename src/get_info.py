@@ -42,6 +42,7 @@ async def get_thooth_id( thoot_id: int)->str:
         Raises:
                    ValueError: If no section matching the given tooth ID is found.
          """
+
     user_page = Session.require_user_page()
     sections = await user_page.locator("section.WidgetCard-module_container_1PPfu").all()
     for section in sections:

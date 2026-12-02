@@ -5,13 +5,12 @@ from pathlib import Path
 
 from PIL import Image
 
-from dental_logic import convert_thooth_id_to_number, find_tooth_id_around
+from dental_logic import  find_tooth_id_around
 
 from helper_functions import is_rect
 from json_maker import get_difference, get_json_cordinates
 from task_item import InnerAnnotation
 from screenshots import get_refrence_image, get_theeh_picture
-from get_info import get_thooth_id
 
 
 def get_new_rectangle(item:InnerAnnotation,x,y,width,height):
@@ -84,9 +83,8 @@ async def is_overlapping(thooth_id:str,user_id:int,path:Path,offset:float=2.0)->
     if thoot2 == None:
         return False
     try:
-        thoot1_id = await get_thooth_id(convert_thooth_id_to_number(thoot1))
-
-        thoot2_id = await get_thooth_id(convert_thooth_id_to_number(thoot2))
+        thoot1_id = "g" + str(thoot1) +"0"
+        thoot2_id = "g" + str(thoot2) +"0"
         refrence_path = await get_refrence_image(path)
         image_path1 = await get_theeh_picture(thoot1_id, user_id)
         image_path2 = await get_theeh_picture(thoot2_id, user_id)

@@ -106,7 +106,7 @@ async def find_page(context: BrowserContext, i:int, page_amount:int, output_dir:
         if user_id < 0:
             raise ValueError("couldn't find a other duplicate")
     return user_id, info
-async def get_patient_amount(tries_unitl_retry: int = 3) -> int:
+async def get_patient_amount(tries_unitl_retry: int = 12) -> int:
         """Gets the total patient count from Diagnocat.
 
            Tries to read the count directly from the active filter badge first.
