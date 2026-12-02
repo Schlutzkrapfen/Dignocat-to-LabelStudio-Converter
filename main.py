@@ -7,6 +7,7 @@ import sys
 from typing import cast
 
 from playwright.async_api import BrowserContext, Page, async_playwright
+from playwright.async_api import   TimeoutError as PlaywrightError, Error
 
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
@@ -140,6 +141,25 @@ async def process_page_task(i:int, page_amount:int, context, output_dir, label_D
 
     return task
 
+async def main_process(key,input,task,page_amount,context,output_dir,label_Data):
+    try:
+        if key  == "n":
+            for i in input:
+                i = int(i)# type: ignore
+                task.extend(await process_page_task(i, page_amount, context, output_dir, label_Data))
+        elif key == "id":
+            for i in input:
+                i = int(i)# type: ignore
+                task.extend(await process_page_task(0, page_amount, context, output_dir, label_Data,id=i))
+        else:
+            print(input)
+            task.extend(await upload_pitcutres(input,page_amount,label_Data,context))
+        return task
+    except (PlaywrightError, Error) as e:
+        print(e)
+        return await main_process(key,input,task,page_amount,context,output_dir,label_Data)
+
+
 async def main():
     """Run the full pipeline: login, process patients, and export task data.
 
@@ -173,18 +193,8 @@ async def main():
             page_amount = await get_patient_amount()
             print(f"You have {page_amount} patience")
             key, input =parse_id_range(page_amount)
+            task = await main_process(key,input,task,page_amount,context,output_dir,label_Data)
 
-            if key  == "n":
-                for i in input:
-                    i = int(i)# type: ignore
-                    task.extend(await process_page_task(i, page_amount, context, output_dir, label_Data))
-            elif key == "id":
-                for i in input:
-                    i = int(i)# type: ignore
-                    task.extend(await process_page_task(0, page_amount, context, output_dir, label_Data,id=i))
-            else:
-                print(input)
-                task.extend(await upload_pitcutres(input,page_amount,label_Data,context))
         finally:
             task_dic: dict[str, list[TaskItem]] = {}
             try:
