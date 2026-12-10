@@ -399,7 +399,7 @@ async def go_to_patient(
             if errors > max_retries:
                 raise OSError("Can't load patients page/row") from e
             force_reload = True
-            if mode == "report" and isinstance(e, PlaywrightTimeoutError):
+            if mode == "report" :
                 user_id += 1  # Original behavior: skip to the next patient on timeout
 
 
