@@ -46,6 +46,7 @@ async def find_page(context: BrowserContext, i:int, page_amount:int, output_dir:
     user_id = 0
     info: dict = {}
     while len(duplictas) > 0:
+        print(f"dup:{duplictas_i}")
         user = i + duplictas_i
         duplictas_i += 1
         if user in already_skipped:
@@ -56,7 +57,6 @@ async def find_page(context: BrowserContext, i:int, page_amount:int, output_dir:
         user_id:int = page_amount - i - 1
         if page_amount - user < 0:
             if not first_over:
-                duplictas_i = 0
                 first_over = True
                 continue
             user = 0 + duplictas_i
