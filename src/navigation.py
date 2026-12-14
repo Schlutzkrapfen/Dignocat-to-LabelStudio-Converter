@@ -273,7 +273,7 @@ async def _get_patient_id(page: Page, user_id: int) -> str | int:
             raise IndexError(f"row {user_id} not found (only {count} rows)")
         try:
             await rows.nth(count - 1).scroll_into_view_if_needed(timeout=5000)
-        except TimeoutError:
+        except (PlaywrightError,TimeoutError):
             stale = stale +1
             continue
         await page.wait_for_timeout(500)  # Wait for new rows to load
