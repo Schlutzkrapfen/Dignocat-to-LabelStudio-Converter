@@ -150,13 +150,13 @@ async def get_patient_amount(tries_unitl_retry: int = 12) -> int:
             page = Session.page
             print(f"{e}, tried to find amount out with scrooling " )
 
-            row_selector = "tr.TableWithInfiniteScroll-module_tableRow_7Ru4e"
+            row_selector = Sel.PATIENT_ROW
 
             _row = await page.wait_for_selector(row_selector)
 
             # Keep scrolling until no new rows appear
             previous_count = 0
-            max_stable_checks = 200  # how many consecutive "no growth" checks before giving up
+            max_stable_checks = 2000  # how many consecutive "no growth" checks before giving up
             poll_interval = 50  # ms between checks
             stable_checks = 0
 
@@ -269,11 +269,15 @@ async def _get_patient_id(page: Page, user_id: int) -> str | int:
         count = await rows.count()
         if count > user_id:
             break
-        await rows.nth(count - 1).scroll_into_view_if_needed(timeout=5000)
-        await page.wait_for_timeout(500)  # Wait for new rows to load
-        stale = stale + 1 if count == before else 0
         if stale >= 10:
             raise IndexError(f"row {user_id} not found (only {count} rows)")
+        try:
+            await rows.nth(count - 1).scroll_into_view_if_needed(timeout=5000)
+        except TimeoutError:
+            stale = stale +1
+            continue
+        await page.wait_for_timeout(500)  # Wait for new rows to load
+        stale = stale + 1 if count == before else 0
         before = count
 
     row_json = await rows.nth(user_id).evaluate(Sel.GET_PROPS_JS, timeout=10000)
