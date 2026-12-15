@@ -2,8 +2,6 @@ import hashlib
 from pathlib import Path
 import os
 
-
-
 def get_all_ids() -> list[str]:
     """Collect the IDs of all files already saved in the ``output`` folder.
 

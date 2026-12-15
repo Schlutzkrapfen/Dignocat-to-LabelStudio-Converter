@@ -263,18 +263,35 @@ async def _get_patient_id(page: Page, user_id: int,until_stale: int = 10) -> str
             reached (i.e. `user_id` is past the end of the table).
     """
     rows = page.locator(Sel.PATIENT_ROW)
-    before, stale = 0, 0
+    stale = 0
 
     while True:
         count = await rows.count()
         if count > user_id:
             break
-        await rows.nth(count - 1).scroll_into_view_if_needed(timeout=5000)
-        await page.wait_for_timeout(500)  # Wait for new rows to load
-        stale = stale + 1 if count == before else 0
-        before = count
-        if stale >= until_stale:
-            raise IndexError(f"row {user_id} not found (only {count} rows)")
+
+        # Scroll the last loaded row, but tolerate flaky scrolls
+        try:
+            await rows.nth(count - 1).scroll_into_view_if_needed(timeout=5000)
+        except PlaywrightTimeoutError:
+            pass  # row re-rendered mid-scroll; fall through to the wait below
+
+        # Wait for the row count to actually grow instead of sleeping blindly
+        try:
+            await page.wait_for_function(
+                "([sel, n]) => document.querySelectorAll(sel).length > n",
+                arg=[Sel.PATIENT_ROW, count],
+                timeout=5000,
+            )
+            stale = 0
+        except PlaywrightTimeoutError:
+            stale += 1
+            if stale >= until_stale:
+                raise IndexError(f"row {user_id} not found (only {count} rows)")
+            # nudge to retrigger the infinite-scroll observer
+            await page.mouse.wheel(0, -300)
+            await page.wait_for_timeout(200)
+            await page.mouse.wheel(0, 3000)
 
     row_json = await rows.nth(user_id).evaluate(Sel.GET_PROPS_JS, timeout=10000)
     return json.loads(row_json)["children"][0]["props"]["children"]["props"]["row"]["original"]["ID"]
