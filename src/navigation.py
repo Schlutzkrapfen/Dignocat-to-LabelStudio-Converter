@@ -245,7 +245,7 @@ async def load_patients_list(page: Page, force_reload: bool = False) -> None:
     await page.locator(Sel.PATIENT_ROW).first.wait_for(state="visible", timeout=15000)
 
 
-async def _get_patient_id(page: Page, user_id: int) -> str | int:
+async def _get_patient_id(page: Page, user_id: int,until_stale: int = 10) -> str | int:
     """Scrolls the infinite-scroll table to the given row and returns its patient ID.
 
     Keeps scrolling the last loaded row into view until the row at `user_id`
@@ -269,16 +269,12 @@ async def _get_patient_id(page: Page, user_id: int) -> str | int:
         count = await rows.count()
         if count > user_id:
             break
-        if stale >= 10:
-            raise IndexError(f"row {user_id} not found (only {count} rows)")
-        try:
-            await rows.nth(count - 1).scroll_into_view_if_needed(timeout=5000)
-        except (PlaywrightError,TimeoutError):
-            stale = stale +1
-            continue
+        await rows.nth(count - 1).scroll_into_view_if_needed(timeout=5000)
         await page.wait_for_timeout(500)  # Wait for new rows to load
         stale = stale + 1 if count == before else 0
         before = count
+        if stale >= until_stale:
+            raise IndexError(f"row {user_id} not found (only {count} rows)")
 
     row_json = await rows.nth(user_id).evaluate(Sel.GET_PROPS_JS, timeout=10000)
     return json.loads(row_json)["children"][0]["props"]["children"]["props"]["row"]["original"]["ID"]
