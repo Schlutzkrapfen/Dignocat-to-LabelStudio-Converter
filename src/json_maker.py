@@ -352,7 +352,11 @@ async def get_task(label_Data:dict[str, list[dict[str, str]]],user_id:int,info:d
         if refrence_image_path == Path("."):
             print("Refrence Image is none")
             continue
-    images_paths = await get_user_screenshoots( user_id)
+    try:
+        images_paths = await get_user_screenshoots( user_id)
+    except (ValueError,RecursionError):
+        raise ValueError(f"something wrong with the {refrence_image_path} ")
+
     images_paths.extend(await get_anatomie(user_id))
 
 

@@ -69,7 +69,7 @@ async def get_anatomie(user_id: int) -> list[Path]:
         print(f"Saved the picture: {path}")
     return paths
 
-async def get_user_screenshoots( user_id: int) -> list[Path]:
+async def get_user_screenshoots( user_id: int, retries:int = 0,max_tries:int =7) -> list[Path]:
     """Screenshots each condition button's canvas view for a user.
 
         For every condition button: hovers it, reads its name, percentage,
@@ -94,8 +94,11 @@ async def get_user_screenshoots( user_id: int) -> list[Path]:
     if count == 0 or canvas is None:
         print("No Buttons or Canvas found, lets try again.")
         await asyncio.sleep(0.5)
+        retries +=1
+        if retries < max_tries:
+            raise ValueError("Something wrong whit the Image")
 
-        return await get_user_screenshoots(user_id)
+        return await get_user_screenshoots(user_id,retries)
 
     saved_screenshoots: list[Path] = []
     for i in range(count):
